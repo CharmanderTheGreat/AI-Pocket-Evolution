@@ -1,23 +1,44 @@
 # AI Pocket Evolution (APE)
 
-Offline AI sa Android, dala sa USB. Ang specs ng phone ang gumagana; baunan lang ang USB.
+A free, offline AI chat kit you can carry on a USB drive. The USB only stores the files; the AI runs on the RAM and processor of your phone or laptop.
 
-## Ihanda (may internet, isang beses lang)
+## What you need
 
-Sa Windows, mula sa folder ng repo (palitan ang `D:` kung iba ang letter ng USB):
+- A USB drive with at least 8 GB free (USB-C, or an OTG adapter for phones)
+- A Windows laptop and internet for the first download
+- An Android phone, or a laptop with LM Studio or Jan
+
+## Models
+
+| Model | Size | Best for |
+|---|---|---|
+| Qwen 3.5 4B (Q4_K_M) | about 3 GB | Better answers, 8 GB RAM or more |
+| Gemma 3 1B (Q4_K_M) | about 0.8 GB | Faster replies, weaker devices |
+
+On 8 GB devices, close other apps before loading Qwen. If it is slow or crashes, use Gemma. Virtual or "extended" RAM uses storage and is much slower than real RAM.
+
+## Setup (once, with internet)
+
+Run this in the repository folder. Change `D:` if your USB has a different drive letter.
 
     powershell -ExecutionPolicy Bypass -File .\download.ps1 -Dest D:\AI-Pocket-Evolution
 
-## Gamitin sa phone (kahit walang internet)
+This downloads the PocketPal APK and both models to the USB.
 
-1. Isaksak ang USB (USB-C o OTG).
-2. I-install ang PocketPal APK mula sa `AI-Pocket-Evolution`.
-3. Kopyahin ang `.gguf` sa phone: Qwen 3.5 4B (~3GB) kung 8GB RAM pataas, Gemma 3 1B (~0.8GB) kung mas mababa.
-4. PocketPal > Models > + > Add local model.
-5. I-test nang naka-airplane mode.
+## Use on Android (offline)
 
-## Paalala
+1. Plug in the USB and open the `AI-Pocket-Evolution` folder.
+2. Install the PocketPal APK. Allow installation from unknown sources if asked, then turn it off again.
+3. Copy a `.gguf` model to the phone.
+4. In PocketPal, open Models, tap +, choose Add local model, and select the file.
+5. Turn on airplane mode and send a test message.
 
-- Huwag umasa rito para sa gamot o diagnosis. Puwedeng mali ang sagot ng maliit na model.
-- Hindi kasama sa repo ang APK at model dahil masyadong malaki para sa GitHub (100MB limit bawat file).
-- May sariling lisensya ang PocketPal (MIT) , Gemma (Gemma Terms of Use), at Qwen (tingnan ang model page).
+## Use on a laptop (offline)
+
+Install LM Studio or Jan beforehand, then import the same `.gguf` file from the USB. The script does not download their installers, so save one to the USB if you need to install it offline.
+
+## Notes
+
+- Do not rely on this for medical or emergency decisions. Small models can give wrong answers.
+- The APK and models are not stored in this repository because of GitHub file size limits.
+- PocketPal, Gemma, and Qwen each have their own license terms.
