@@ -45,6 +45,12 @@ jobs:
           sed -i 's|<string name="app_name">PocketPal</string>|<string name="app_name">AI Pocket Evolution</string>|' android/app/src/main/res/values/strings.xml
           grep -q com.aipocketevolution android/app/build.gradle
 
+      - name: Fix screen blink while reasoning
+        run: |
+          F=src/components/ThinkingBubble/ThinkingBubble.tsx
+          sed -i "s/{isScrollable && isAnimating ? (/{isScrollable \&\& (isAnimating || Platform.OS === 'android') ? (/" $F
+          grep -q "isAnimating || Platform.OS === 'android'" $F
+
       - name: Placeholder config (no real accounts)
         run: |
           cp .env.example .env
