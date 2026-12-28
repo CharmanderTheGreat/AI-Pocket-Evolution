@@ -1,0 +1,65 @@
+name: Build AI Pocket Evolution APK
+
+on:
+  push:
+    paths: ['.github/workflows/build.yml']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'
+    steps:
+      - name: Get PocketPal source (pinned version)
+        uses: actions/checkout@v4
+        with:
+          repository: a-ghorbani/pocketpal-ai
+          ref: 596dd90a661054db53514c1b4bdc57b1aca07e9a
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.21.0'
+
+      - name: Install dependencies
+        run: |
+          npm install -g yarn
+          yarn install
+          INIT_CWD="$GITHUB_WORKSPACE" node node_modules/react-native-enriched-markdown/postinstall.mjs
+          echo "ORG_GRADLE_PROJECT_rnllamaVariants=$(node scripts/verify-android-payload.js --print-variants)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: ./.github/actions/setup-hexagon-sdk
+      - uses: ./.github/actions/setup-ccache
+
+      - name: Rename app
+        run: |
+          sed -i 's/applicationId "com.pocketpalai"/applicationId "com.aipocketevolution"/' android/app/build.gradle
+          sed -i 's|<string name="app_name">PocketPal</string>|<string name="app_name">AI Pocket Evolution</string>|' android/app/src/main/res/values/strings.xml
+          grep -q com.aipocketevolution android/app/build.gradle
+
+      - name: Placeholder config (no real accounts)
+        run: |
+          cp .env.example .env
+          cat > android/app/google-services.json <<'JSON'
+          {"project_info":{"project_number":"000000000000","project_id":"dummy","storage_bucket":"dummy.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000",
+           "android_client_info":{"package_name":"com.aipocketevolution"}},
+           "api_key":[{"current_key":"dummy"}]}]}
+          JSON
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleProdRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Pocket-Evolution-apk
+          path: android/app/build/outputs/apk/prod/release/*.apk
